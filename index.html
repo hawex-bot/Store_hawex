@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECHNOBOT — Premium Bot & App Subscription</title>
+  <meta name="description" content="Sewa Bot WhatsApp mulai Rp 2.000/hari. Otomatisasi chat, langganan aplikasi premium." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Inter:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0A0F1D;
+      --ink: #FFFFFF;
+      --muted: #94A3B8;
+      --accent: #00E5FF;
+      --accent-dark: #00B8CC;
+      --line: #1E293B;
+      --card: #131B2F;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { cursor: none; }
+    @media (max-width: 1024px) { html { cursor: auto; } }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 { font-family: 'Outfit', system-ui, sans-serif; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+
+    /* =========================================
+       SYNTHWAVE 3D INFINITE GRID
+       ========================================= */
+    .grid-container {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 50vh;
+      overflow: hidden; perspective: 400px; z-index: 0; pointer-events: none;
+    }
+    .grid {
+      width: 200%; height: 200%; position: absolute; bottom: -100%; left: -50%;
+      background-image: 
+        linear-gradient(rgba(0, 229, 255, 0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.3) 1px, transparent 1px);
+      background-size: 40px 40px;
+      transform: rotateX(75deg);
+      animation: gridMove 3s linear infinite;
+      mask-image: linear-gradient(to top, black 20%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, black 20%, transparent 100%);
+    }
+    @keyframes gridMove {
+      0% { transform: rotateX(75deg) translateY(0); }
+      100% { transform: rotateX(75deg) translateY(40px); }
+    }
+
+    /* =========================================
+       NEON COMET CURSOR TRAIL (CANVAS)
+       ========================================= */
+    #trail-canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 9998;
+    }
+
+    /* =========================================
+       ANIMASI & EFEK (FIXED BUGS)
+       ========================================= */
+    .click-particle {
+      position: fixed; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); pointer-events: none; z-index: 99999;
+      animation: explode 0.8s ease-out forwards; box-shadow: 0 0 10px var(--accent);
+    }
+    @keyframes explode {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    #skew-wrapper { width: 100%; will-change: transform; transform-origin: center center; }
+
+    .noise-overlay {
+      position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0.04;
+      background: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+    .cursor-dot, .cursor-outline {
+      position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);
+      border-radius: 50%; z-index: 9999; pointer-events: none; display: none;
+      mix-blend-mode: difference;
+    }
+    @media (min-width: 1025px) { .cursor-dot, .cursor-outline { display: block; } }
+    .cursor-dot { width: 8px; height: 8px; background-color: #fff; }
+    .cursor-outline { width: 40px; height: 40px; border: 1px solid #fff; transition: width 0.3s, height 0.3s, background-color 0.3s; }
+    .cursor-outline.hover-active { width: 70px; height: 70px; background-color: #fff; }
+
+    #scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 2px; background: var(--accent); z-index: 9999; box-shadow: 0 0 10px var(--accent); }
+
+    .floating-wa {
+      position: fixed; bottom: 30px; right: 30px; z-index: 999;
+      width: 60px; height: 60px; background: #25D366; border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+      animation: float-wa 2s infinite ease-in-out; transition: transform 0.3s;
+    }
+    .floating-wa:hover { transform: scale(1.1); animation: none; }
+    .floating-wa svg { width: 32px; height: 32px; fill: white; }
+    @keyframes float-wa { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    #preloader {
+      position: fixed; inset: 0; background: #0A0F1D; z-index: 999999;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #preloader.hidden { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+    .loader-ring { width: 60px; height: 60px; border-radius: 50%; border: 3px solid rgba(0, 229, 255, 0.1); border-top-color: var(--accent); animation: spin 1s linear infinite; margin-bottom: 24px; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .loader-text { font-family: 'Outfit'; font-weight: 800; font-size: 1.5rem; letter-spacing: 0.3em; color: var(--accent); animation: pulse 1.5s infinite; }
+
+    .reveal { opacity: 0; transform: translateY(40px) scale(0.98); filter: blur(8px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    .delay-1 { transition-delay: 0.1s; } .delay-2 { transition-delay: 0.2s; } .delay-3 { transition-delay: 0.3s; } .delay-4 { transition-delay: 0.4s; }
+
+    @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-12px); } 100% { transform: translateY(0px); } }
+    @keyframes neonPulse { 0%, 100% { box-shadow: 0 0 15px rgba(0, 229, 255, 0.4); } 50% { box-shadow: 0 0 30px rgba(0, 229, 255, 0.8); } }
+    @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+    .shimmer-text { background: linear-gradient(90deg, #fff 0%, var(--accent) 50%, #fff 100%); background-size: 200% auto; color: #000; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmer 4s linear infinite; }
+
+    .nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 100; background: rgba(10, 15, 29, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+    .nav.scrolled { border-bottom-color: var(--line); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+    .logo-image { width: auto; height: 32px; border-radius: 6px; }
+    .nav-links { display: none; gap: 32px; font-size: 14px; font-weight: 500; }
+    .nav-links a { color: var(--muted); transition: color 0.3s; display: inline-block; padding: 10px 0; }
+    .nav-links a:hover { color: var(--accent); }
+    
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px;
+      border-radius: 999px; font-size: 14px; font-weight: 600; border: 1px solid transparent;
+      cursor: none; transition: all 0.3s; position: relative; overflow: hidden;
+    }
+    @media (max-width: 1024px) { .btn { cursor: pointer; } }
+    .btn-primary { background: var(--accent); color: #000; animation: neonPulse 3s infinite; }
+    .btn-accent { background: var(--accent); color: #000; animation: neonPulse 3s infinite; }
+    .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    
+    .btn::after {
+      content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transform: skewX(-20deg); animation: shine 4s infinite;
+    }
+    @keyframes shine { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
+
+    .nav-cta { display: none; }
+    @media (min-width: 768px) { .nav-links { display: flex; } .nav-cta { display: inline-flex; } }
+    .nav-toggle { display: grid; place-items: center; width: 40px; height: 40px; background: none; border: none; color: var(--ink); }
+    @media (min-width: 768px) { .nav-toggle { display: none; } }
+
+    .hero {
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      background: linear-gradient(rgba(10, 15, 29, 0.85), rgba(10, 15, 29, 0.95)), url('bg.jpg') center/cover no-repeat;
+      padding: 160px 24px 120px; border-bottom: 1px solid var(--line); position: relative; overflow: hidden; min-height: 100vh;
+    }
+    .hero-copy { max-width: 800px; position: relative; z-index: 2; animation: float 6s ease-in-out infinite; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent); background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3); padding: 8px 16px; border-radius: 999px; margin-bottom: 28px; }
+    .eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: neonPulse 2s infinite; }
+    
+    /* FIXED H1: Menghapus Glitch & Background Gelap */
+    .hero h1 { font-size: clamp(3rem, 6vw, 6rem); max-width: 16ch; margin: 0 auto 20px; text-shadow: 0 10px 30px rgba(0,0,0,0.8); position: relative; z-index: 3; }
+    
+    .scramble-text { font-family: 'Share Tech Mono', monospace; color: var(--accent); font-weight: 500; font-size: clamp(1.2rem, 2.5vw, 1.8rem); margin-bottom: 24px; min-height: 1.5em; letter-spacing: 0.1em; text-shadow: 0 0 10px rgba(0,229,255,0.5); }
+    
+    .hero p.lead { font-size: clamp(1.05rem, 2.2vw, 1.2rem); color: var(--muted); max-width: 60ch; margin: 0 auto 48px; }
+    
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); max-width: 640px; margin: 0 auto; }
+    .stat-num { font-family: 'Outfit'; font-weight: 800; font-size: clamp(2.2rem, 4vw, 3rem); color: var(--accent); }
+    .stat-label { font-size: 13px; color: var(--muted); }
+
+    .cube-scene {
+      position: absolute; top: 30%; right: 10%; width: 100px; height: 100px;
+      perspective: 800px; z-index: 1; opacity: 0.6; pointer-events: none;
+    }
+    @media (max-width: 1024px) { .cube-scene { display: none; } }
+    .cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; animation: rotateCube 12s infinite linear; }
+    .face {
+      position: absolute; width: 100px; height: 100px;
+      border: 2px solid var(--accent); background: rgba(0, 229, 255, 0.05);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.2) inset;
+      color: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-family: 'Outfit'; font-weight: 800; font-size: 2rem;
+    }
+    .front  { transform: translateZ(50px); } .back   { transform: rotateY(180deg) translateZ(50px); }
+    .right  { transform: rotateY(90deg) translateZ(50px); } .left   { transform: rotateY(-90deg) translateZ(50px); }
+    .top    { transform: rotateX(90deg) translateZ(50px); } .bottom { transform: rotateX(-90deg) translateZ(50px); }
+    @keyframes rotateCube { 0% { transform: rotateX(0) rotateY(0) rotateZ(0); } 100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); } }
+
+    .marquee-wrapper { overflow: hidden; background: #0F172A; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 16px 0; display: flex; }
+    .marquee-content { display: flex; gap: 32px; white-space: nowrap; animation: marquee 25s linear infinite; }
+    .marquee-item { font-family: 'Outfit'; font-weight: 700; font-size: 1.2rem; color: rgba(255,255,255,0.3); display: flex; align-items: center; gap: 12px; text-transform: uppercase; }
+    .marquee-item span { color: var(--accent); }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    section { padding: 120px 0; position: relative; }
+    .section-head { max-width: 640px; margin-bottom: 64px; }
+    .section-head h2 { font-size: clamp(2.2rem, 5vw, 3.5rem); margin-bottom: 16px; color: #fff; } /* FIXED: Memastikan H2 berwarna putih */
+    .kicker { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; padding: 4px 12px; background: rgba(0, 229, 255, 0.1); border-left: 3px solid var(--accent); }
+    
+    .split-word { display: inline-block; opacity: 0; transform: translateY(30px) rotate(5deg); transition: opacity 0.6s, transform 0.6s; }
+    h2.visible .split-word { opacity: 1; transform: translateY(0) rotate(0); }
+
+    .services, .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; perspective: 1000px; }
+    .service-wrapper, .plan-wrapper { will-change: transform; }
+
+    .service, .plan {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 36px 28px;
+      transition: border-color 0.3s, background 0.3s; position: relative; overflow: hidden; transform-style: preserve-3d;
+      height: 100%; display: flex; flex-direction: column;
+    }
+    .service:hover, .plan:hover { border-color: var(--accent); background: #172036; }
+    
+    .spotlight-card::before {
+      content: ""; position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.3s;
+      background: radial-gradient(circle 250px at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 229, 255, 0.15), transparent 60%);
+      border-radius: inherit;
+    }
+    .spotlight-card:hover::before { opacity: 1; }
+
+    .service-icon {
+      width: 54px; height: 54px; border-radius: 14px; background: rgba(0, 229, 255, 0.1); color: var(--accent);
+      display: grid; place-items: center; margin-bottom: 24px; transform: translateZ(40px); animation: float 4s infinite;
+    }
+    .service h3, .plan h3 { font-family: 'Outfit'; font-weight: 700; font-size: 1.3rem; margin-bottom: 12px; transform: translateZ(30px); color: #fff;}
+    .service p, .plan p { font-size: 15px; color: var(--muted); transform: translateZ(20px); }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; perspective: 1000px; }
+    .step-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 40px 32px;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden;
+    }
+    .step-card:hover { border-color: var(--accent); background: #172036; transform: translateY(-5px); box-shadow: 0 15px 30px -10px rgba(0, 229, 255, 0.1); }
+    .step-num {
+      font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 3.5rem; line-height: 1;
+      color: transparent; -webkit-text-stroke: 1px rgba(0, 229, 255, 0.4); margin-bottom: 20px; transition: all 0.3s;
+    }
+    .step-card:hover .step-num { -webkit-text-stroke: 1px var(--accent); text-shadow: 0 0 20px rgba(0, 229, 255, 0.3); }
+    .step-card h3 { font-family: 'Outfit', sans-serif; font-size: 1.4rem; margin-bottom: 12px; color: #fff; }
+    .step-card p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+    .plan { padding: 40px 28px; }
+    .plan.featured { border-color: var(--accent); box-shadow: 0 0 40px rgba(0, 229, 255, 0.15); }
+    .plan.featured::after { content: "PALING LARIS"; position: absolute; top: 0; right: 0; background: var(--accent); color: #000; font-size: 11px; font-weight: 800; padding: 6px 16px; border-bottom-left-radius: 12px; }
+    .plan-name { font-family: 'Outfit'; font-size: 15px; font-weight: 700; color: var(--accent); margin-bottom: 16px; transform: translateZ(20px); }
+    .plan-price { font-family: 'Outfit'; font-weight: 800; font-size: 2.8rem; color: #fff; margin-bottom: 12px; transform: translateZ(30px); }
+    .plan-price small { font-size: 15px; color: var(--muted); }
+    .plan ul { list-style: none; margin-bottom: 36px; flex: 1; transform: translateZ(10px); }
+    .plan li { font-size: 14.5px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--muted); display: flex; gap: 10px; }
+    .check { color: var(--accent); width: 18px; }
+
+    .faq { max-width: 760px; margin: 0 auto; }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-q { width: 100%; background: none; border: none; text-align: left; font-family: 'Outfit'; font-size: 1.15rem; font-weight: 600; color: var(--ink); padding: 28px 0; cursor: none; display: flex; justify-content: space-between; align-items: center; }
+    @media (max-width: 1024px) { .faq-q { cursor: pointer; } }
+    .faq-q .icon { transition: transform 0.4s; color: var(--accent); }
+    .faq-item.open .icon { transform: rotate(45deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.4s; }
+    .faq-a p { padding-bottom: 28px; color: var(--muted); }
+
+    .cta-box { background: linear-gradient(135deg, #131B2F 0%, #0A0F1D 100%); border: 1px solid var(--line); border-radius: 24px; padding: 80px 32px; text-align: center; }
+    .cta-box h2 { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 20px; color: #fff;}
+    .cta-box p { color: var(--muted); margin-bottom: 40px; }
+
+    footer { padding: 60px 0 40px; border-top: 1px solid var(--line); }
+    .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+    @media (max-width: 640px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-col h2 { font-family: 'Inter'; font-size: 13px; text-transform: uppercase; margin-bottom: 20px; color: var(--ink); }
+    .footer-col a { display: block; font-size: 15px; padding: 8px 0; color: var(--muted); transition: color 0.3s; }
+    .footer-col a:hover { color: var(--accent); }
+    .footer-bottom { border-top: 1px solid var(--line); padding-top: 24px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; }
+
+  </style>
+</head>
+<body>
+
+  <canvas id="trail-canvas"></canvas>
+  <div class="noise-overlay"></div>
+
+  <div id="preloader">
+    <div class="loader-ring"></div>
+    <div class="loader-text">TECHNOBOT</div>
+  </div>
+
+  <div id="scroll-progress"></div>
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-outline" id="cursor-outline"></div>
+
+  <a href="https://wa.me/6285174464552" class="floating-wa" target="_blank" aria-label="Chat WhatsApp">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  </a>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo"><img class="logo-image" src="logo.jpg" alt="Logo"><span>TECHNOBOT</span></a>
+      <nav class="nav-links">
+        <a href="#layanan" class="magnetic-nav">Layanan</a>
+        <a href="#cara-kerja" class="magnetic-nav">Cara Kerja</a>
+        <a href="#harga" class="magnetic-nav">Harga</a>
+        <a href="#faq" class="magnetic-nav">FAQ</a>
+      </nav>
+      <a href="#kontak" class="btn btn-primary nav-cta magnetic">Mulai Sewa</a>
+      <button class="nav-toggle" id="navToggle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-menu container" id="mobileMenu" hidden style="background:#0A0F1D; padding-bottom:20px;">
+      <a href="#layanan" style="display:block; padding:12px 0; color:var(--muted); border-bottom:1px solid var(--line);">Layanan</a>
+      <a href="#cara-kerja" style="display:block; padding:12px 0; color:var(--muted); border-bottom:1px solid var(--line);">Cara Kerja</a>
+      <a href="#harga" style="display:block; padding:12px 0; color:var(--muted); border-bottom:1px solid var(--line);">Harga</a>
+      <a href="#faq" style="display:block; padding:12px 0; color:var(--muted);">FAQ</a>
+    </nav>
+  </header>
+
+  <!-- SKEW WRAPPER START -->
+  <div id="skew-wrapper">
+    <main>
+      <section class="hero container">
+        
+        <div class="grid-container">
+          <div class="grid"></div>
+        </div>
+
+        <canvas id="particle-canvas" style="position:absolute; inset:0; z-index:0; opacity:0.6;"></canvas>
+        
+        <div class="cube-scene">
+          <div class="cube">
+            <div class="face front">T</div>
+            <div class="face back">C</div>
+            <div class="face right">H</div>
+            <div class="face left">B</div>
+            <div class="face top">O</div>
+            <div class="face bottom">T</div>
+          </div>
+        </div>
+
+        <div class="hero-copy reveal">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Bot WhatsApp & langganan premium</span>
+          
+          <!-- H1 FIXED -->
+          <h1 class="shimmer-text">Bot WhatsApp & aplikasi premium, lebih praktis.</h1>
+          
+          <p class="hero-product-line"><span class="scramble-text" id="scramble-text">Pilihan populer: WhatsApp</span></p>
+          
+          <p class="lead">Sewa Bot WhatsApp mulai Rp 2.000/hari untuk otomatisasi chat dan jualan, atau pilih langganan aplikasi premium.</p>
+          
+          <div class="hero-actions" style="display:flex; gap:16px; justify-content:center; margin-bottom:64px;">
+            <a href="#harga" class="btn btn-accent magnetic">Lihat Paket Harga</a>
+            <a href="#layanan" class="btn btn-ghost magnetic">Pelajari Layanan</a>
+          </div>
+
+          <div class="stats reveal delay-2">
+            <div><div class="stat-num" data-count="2">0</div><div class="stat-label">Produk utama</div></div>
+            <div><div class="stat-num" data-count="4">0</div><div class="stat-label">Kategori layanan</div></div>
+            <div><div class="stat-num" data-count="6" data-suffix="+">0</div><div class="stat-label">Aplikasi populer</div></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="marquee-wrapper">
+        <div class="marquee-content" id="marquee"></div>
+      </div>
+
+      <section id="layanan">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker shimmer-text">Layanan</div>
+            <!-- H2 FIXED -->
+            <h2 class="split-text">Bot WhatsApp dan aplikasi premium.</h2>
+            <p>Pilih layanan bisnis dan hiburan sesuai kebutuhan.</p>
+          </div>
+          <div class="services">
+            <div class="service-wrapper" data-scroll-speed="-0.05">
+              <article class="service reveal delay-1 tilt-card spotlight-card">
+                <div class="service-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+                <h3>Bot WhatsApp</h3><p>Otomatisasi balas chat dan bantu tingkatkan penjualan bisnis lewat WhatsApp.</p>
+              </article>
+            </div>
+            <div class="service-wrapper" data-scroll-speed="0.05">
+              <article class="service reveal delay-2 tilt-card spotlight-card">
+                <div class="service-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16"/></svg></div>
+                <h3>Akun Streaming</h3><p>Netflix, Vidio, Disney+, dan layanan streaming favorit dengan harga hemat.</p>
+              </article>
+            </div>
+            <div class="service-wrapper" data-scroll-speed="-0.05">
+              <article class="service reveal delay-3 tilt-card spotlight-card">
+                <div class="service-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 6-6 3 3-6 6-4 1z"/></svg></div>
+                <h3>Aplikasi Editing</h3><p>Canva Pro, CapCut Pro, dan aplikasi editing premium untuk mendukung kreativitas.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cara-kerja" style="background: #0F172A;">
+        <div class="container">
+          <div class="section-head reveal" style="text-align: center; margin: 0 auto 64px;">
+            <div class="kicker shimmer-text">Proses</div>
+            <h2 class="split-text">Mulai dengan memilih layanan.</h2>
+            <p>Pesan Bot WhatsApp atau langganan aplikasi premium sesuai kebutuhan Anda.</p>
+          </div>
+          <div class="steps-grid">
+            <div class="step-card reveal delay-1"><div class="step-num">01</div><h3>Pilih Produk</h3><p>Tentukan Bot WhatsApp, akun streaming, atau aplikasi editing sesuai kebutuhan Anda.</p></div>
+            <div class="step-card reveal delay-2"><div class="step-num">02</div><h3>Pilih Paket</h3><p>Pilih durasi (Harian, Mingguan, Bulanan) lalu konfirmasi pesanan melalui WhatsApp.</p></div>
+            <div class="step-card reveal delay-3"><div class="step-num">03</div><h3>Aktivasi Cepat</h3><p>Kami bantu proses setup dan aktivasi dalam waktu kurang dari 24 jam.</p></div>
+            <div class="step-card reveal delay-4"><div class="step-num">04</div><h3>Mulai Cuan</h3><p>Bot siap bekerja otomatis 24/7 atau akun premium siap digunakan tanpa batas.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="harga">
+        <div class="container">
+          <div class="section-head reveal">
+            <div class="kicker shimmer-text">Harga</div>
+            <h2 class="split-text">Pilih paket yang sesuai kebutuhan.</h2>
+          </div>
+          <div class="pricing">
+            
+            <div class="plan-wrapper" data-scroll-speed="-0.03">
+              <article class="plan reveal delay-1 tilt-card spotlight-card">
+                <h3 class="plan-name">Bot Harian</h3>
+                <div class="plan-price">Rp 2.000 <small>/hari</small></div>
+                <ul><li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Bot WhatsApp (1 Hari)</li><li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Auto Reply Dasar</li></ul>
+                <a href="https://wa.me/6285174464552?text=Halo%20saya%20mau%20sewa%20Bot%20Harian" class="btn btn-ghost magnetic" target="_blank">Pilih Harian</a>
+              </article>
+            </div>
+
+            <div class="plan-wrapper" data-scroll-speed="0.03">
+              <article class="plan featured reveal delay-2 tilt-card spotlight-card">
+                <h3 class="plan-name">Bot Mingguan</h3>
+                <div class="plan-price">Rp 5.000 <small>/minggu</small></div>
+                <ul><li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Bot WhatsApp (7 Hari)</li><li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Auto Reply & Katalog</li></ul>
+                <a href="https://wa.me/6285174464552?text=Halo%20saya%20mau%20sewa%20Bot%20Mingguan" class="btn btn-accent magnetic" target="_blank">Pilih Mingguan</a>
+              </article>
+            </div>
+
+            <div class="plan-wrapper" data-scroll-speed="-0.03">
+              <article class="plan reveal delay-3 tilt-card spotlight-card">
+                <h3 class="plan-name">Bot Bulanan</h3>
+                <div class="plan-price">Rp 8.000 <small>/bulan</small></div>
+                <ul><li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Bot WhatsApp (30 Hari)</li><li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Prioritas Support</li></ul>
+                <a href="https://wa.me/6285174464552?text=Halo%20saya%20mau%20sewa%20Bot%20Bulanan" class="btn btn-ghost magnetic" target="_blank">Pilih Bulanan</a>
+              </article>
+            </div>
+
+            <div class="plan-wrapper" data-scroll-speed="0.03">
+              <article class="plan reveal delay-4 tilt-card spotlight-card">
+                <h3 class="plan-name">Aplikasi Premium</h3>
+                <div class="plan-price">Mulai 10rb <small>/bulan</small></div>
+                <ul><li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Netflix / Spotify</li><li><svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Garansi Penuh</li></ul>
+                <a href="https://wa.me/6285174464552?text=Halo%20saya%20mau%20tanya%20harga%20Aplikasi" class="btn btn-ghost magnetic" target="_blank">Cek Harga</a>
+              </article>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" style="background: #0F172A;">
+        <div class="container">
+          <div class="section-head reveal" style="text-align: center;">
+            <div class="kicker shimmer-text">FAQ</div>
+            <h2 class="split-text">Pertanyaan yang sering diajukan.</h2>
+          </div>
+          <div class="faq reveal">
+            <div class="faq-item">
+              <button class="faq-q">Bagaimana cara memesan?<svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+              <div class="faq-a"><p>Pilih produk dan durasi paket, lalu hubungi kami melalui WhatsApp. Admin akan membantu proses aktivasi.</p></div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q">Apakah ada garansi?<svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+              <div class="faq-a"><p>Tentu. Untuk semua akun premium, kami memberikan garansi penuh. Jika akun bermasalah, kami menggantinya dengan yang baru.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="kontak">
+        <div class="container">
+          <div class="cta-box reveal">
+            <h2 class="shimmer-text">Siap Otomatisasi Bisnis Anda?</h2>
+            <p>Hubungi kami untuk cek ketersediaan Bot WhatsApp dan aplikasi premium pilihan Anda.</p>
+            <a href="https://wa.me/6285174464552" class="btn btn-accent magnetic" target="_blank" style="padding: 16px 36px; font-size: 16px;">Chat via WhatsApp →</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href="#" class="logo"><img class="logo-image" src="logo.jpg" alt="Logo"><span>TECHNOBOT</span></a>
+            <p style="color:var(--muted); font-size:14px; margin-top:16px;">Sewa Bot WhatsApp mulai Rp 2.000/hari dan langganan aplikasi premium terpercaya.</p>
+          </div>
+          <div class="footer-col"><h2>Produk</h2><a href="#layanan">Layanan</a><a href="#harga">Harga</a></div>
+          <div class="footer-col"><h2>Kontak</h2><a href="https://wa.me/6285174464552">WhatsApp</a><a href="https://www.tiktok.com/@techbobot">TikTok</a></div>
+        </div>
+        <div class="footer-bottom"><span>© 2025 TECHNOBOT.</span><span>Dibuat dengan teliti di Indonesia.</span></div>
+      </div>
+    </footer>
+  </div>
+  <!-- SKEW WRAPPER END -->
+
+  <script>
+    // 1. LENIS SMOOTH SCROLL & VELOCITY SKEW
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      direction: 'vertical', gestureDirection: 'vertical',
+      smooth: true, mouseMultiplier: 1, smoothTouch: false, touchMultiplier: 2,
+    });
+
+    const skewWrapper = document.getElementById('skew-wrapper');
+    let currentSkew = 0;
+    let targetSkew = 0;
+
+    lenis.on('scroll', ({ velocity }) => {
+      targetSkew = velocity * 0.08; 
+      targetSkew = Math.max(-4, Math.min(4, targetSkew)); 
+    });
+
+    function raf(time) {
+      lenis.raf(time);
+      
+      currentSkew += (targetSkew - currentSkew) * 0.1;
+      if (window.innerWidth > 768) { skewWrapper.style.transform = `skewY(${currentSkew}deg)`; }
+
+      document.querySelectorAll('[data-scroll-speed]').forEach(el => {
+        const speed = parseFloat(el.dataset.scrollSpeed);
+        const rect = el.getBoundingClientRect();
+        const scrollCenter = window.innerHeight / 2;
+        const distance = rect.top + rect.height/2 - scrollCenter;
+        el.style.transform = `translateY(${distance * speed}px)`;
+      });
+
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+    // 2. PRELOADER
+    window.addEventListener('load', () => {
+      setTimeout(() => { document.getElementById('preloader').classList.add('hidden'); }, 800);
+    });
+
+    // 3. CLICK PARTICLE EXPLOSION
+    document.body.addEventListener('click', function(e) {
+      if (e.target.tagName === 'HTML' || e.target.tagName === 'BODY') return;
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('click-particle');
+        particle.style.left = e.clientX + 'px';
+        particle.style.top = e.clientY + 'px';
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = Math.random() * 100 + 50;
+        particle.style.setProperty('--tx', `${Math.cos(angle) * velocity}px`);
+        particle.style.setProperty('--ty', `${Math.sin(angle) * velocity}px`);
+        particle.style.background = Math.random() > 0.5 ? 'var(--accent)' : '#fff';
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 800);
+      }
+    });
+
+    // 4. GLOBAL GLOW, CURSOR & MAGNETIC & TILT
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const cursorDot = document.getElementById('cursor-dot');
+      const cursorOutline = document.getElementById('cursor-outline');
+      let mouseX = 0, mouseY = 0, outlineX = 0, outlineY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX; mouseY = e.clientY;
+        cursorDot.style.left = mouseX + 'px'; cursorDot.style.top = mouseY + 'px';
+      });
+
+      function animateCursor() {
+        outlineX += (mouseX - outlineX) * 0.15; outlineY += (mouseY - outlineY) * 0.15;
+        cursorOutline.style.left = outlineX + 'px'; cursorOutline.style.top = outlineY + 'px';
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+
+      document.querySelectorAll('a, button, .tilt-card').forEach(el => {
+        el.addEventListener('mouseenter', () => cursorOutline.classList.add('hover-active'));
+        el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover-active'));
+      });
+
+      document.querySelectorAll('.magnetic, .magnetic-nav').forEach(btn => {
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const x = e.clientX - rect.left - rect.width / 2;
+          const y = e.clientY - rect.top - rect.height / 2;
+          btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+        });
+        btn.addEventListener('mouseleave', () => btn.style.transform = `translate(0px, 0px)`);
+      });
+
+      document.querySelectorAll('.spotlight-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left - rect.width / 2;
+          const y = e.clientY - rect.top - rect.height / 2;
+          card.style.transform = `perspective(1000px) rotateX(${(y / (rect.height / 2)) * -8}deg) rotateY(${(x / (rect.width / 2)) * 8}deg) scale3d(1.02, 1.02, 1.02)`;
+        });
+        card.addEventListener('mouseleave', () => card.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)`);
+      });
+    }
+
+    // 5. SCROLL REVEAL & TEXT SPLIT
+    document.querySelectorAll('.split-text').forEach(el => {
+      el.innerHTML = el.innerText.split(' ').map(word => `<span class="split-word">${word}</span>`).join(' ');
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        e.target.classList.toggle('visible', e.isIntersecting);
+        if (e.target.classList.contains('visible') && e.target.querySelector('.split-word')) {
+          e.target.querySelectorAll('.split-word').forEach((word, index) => {
+            word.style.transitionDelay = `${index * 0.04}s`;
+          });
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal, .split-text').forEach(el => io.observe(el));
+
+    // 6. STAT COUNTER, MARQUEE, & FAQ
+    const countIO = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target; const target = +el.dataset.count; const suffix = el.dataset.suffix || '';
+        let start = performance.now();
+        const step = (now) => {
+          const p = Math.min((now - start) / 1500, 1);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 4))) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step); countIO.unobserve(el);
+      });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('[data-count]').forEach(el => countIO.observe(el));
+
+    const marqueeText = ['Bot WhatsApp', 'Netflix Premium', 'Spotify Premium', 'Canva Pro', 'Disney+ Hotstar'];
+    const marqueeContent = document.getElementById('marquee');
+    let marqueeHTML = '';
+    for (let i = 0; i < 4; i++) { marqueeText.forEach(text => { marqueeHTML += `<div class="marquee-item"><span>✦</span> ${text}</div>`; }); }
+    marqueeContent.innerHTML = marqueeHTML;
+
+    document.querySelectorAll('.faq-q').forEach(q => {
+      q.addEventListener('click', () => {
+        const item = q.parentElement;
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(other => {
+          other.classList.remove('open');
+          other.querySelector('.faq-a').style.maxHeight = null;
+        });
+        if (!isOpen) {
+          item.classList.add('open');
+          item.querySelector('.faq-a').style.maxHeight = item.querySelector('.faq-a').scrollHeight + 'px';
+        }
+      });
+    });
+
+    // 7. BINARY DECRYPT TEXT (HERO)
+    class TextDecrypt {
+      constructor(el) { 
+        this.el = el; 
+        this.chars = '01'; 
+        this.update = this.update.bind(this); 
+      }
+      setText(newText) {
+        const oldText = this.el.innerText; 
+        const length = Math.max(oldText.length, newText.length);
+        const promise = new Promise((resolve) => this.resolve = resolve);
+        this.queue = [];
+        for (let i = 0; i < length; i++) {
+          const from = oldText[i] || ''; 
+          const to = newText[i] || '';
+          const start = Math.floor(Math.random() * 40); 
+          const end = start + Math.floor(Math.random() * 40);
+          this.queue.push({ from, to, start, end });
+        }
+        cancelAnimationFrame(this.frameRequest); 
+        this.frame = 0; 
+        this.update(); 
+        return promise;
+      }
+      update() {
+        let output = ''; let complete = 0;
+        for (let i = 0, n = this.queue.length; i < n; i++) {
+          let { from, to, start, end, char } = this.queue[i];
+          if (this.frame >= end) { complete++; output += to; }
+          else if (this.frame >= start) {
+            if (!char || Math.random() < 0.28) { 
+              char = this.randomChar(); 
+              this.queue[i].char = char; 
+            }
+            output += `<span style="color:var(--accent)">${char}</span>`;
+          } else { output += from; }
+        }
+        this.el.innerHTML = output;
+        if (complete === this.queue.length) { this.resolve(); }
+        else { this.frameRequest = requestAnimationFrame(this.update); this.frame++; }
+      }
+      randomChar() { return this.chars[Math.floor(Math.random() * this.chars.length)]; }
+    }
+    
+    const scrambleEl = document.getElementById('scramble-text');
+    if (scrambleEl) {
+      const fx = new TextDecrypt(scrambleEl);
+      const phrases = ['Pilihan populer: WhatsApp', 'Pilihan populer: Netflix', 'Pilihan populer: Spotify', 'Pilihan populer: Canva Pro'];
+      let counter = 0;
+      const nextPhrase = () => { 
+        fx.setText(phrases[counter]).then(() => setTimeout(nextPhrase, 3000)); 
+        counter = (counter + 1) % phrases.length; 
+      };
+      setTimeout(nextPhrase, 1000);
+    }
+
+    // 8. CANVAS PARTICLES (HERO BG)
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particlesArray = [];
+    let canvasMouse = { x: null, y: null, radius: 150 };
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.offsetWidth;
+      canvas.height = canvas.parentElement.offsetHeight;
+      initParticles();
+    }
+
+    canvas.parentElement.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      canvasMouse.x = e.clientX - rect.left; canvasMouse.y = e.clientY - rect.top;
+    });
+    canvas.parentElement.addEventListener('mouseleave', () => { canvasMouse.x = null; canvasMouse.y = null; });
+
+    class Particle {
+      constructor(x, y, dirX, dirY, size, color) {
+        this.x = x; this.y = y; this.dirX = dirX; this.dirY = dirY; this.size = size; this.color = color;
+      }
+      draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill(); }
+      update() {
+        if (this.x > canvas.width || this.x < 0) this.dirX = -this.dirX;
+        if (this.y > canvas.height || this.y < 0) this.dirY = -this.dirY;
+        let dx = canvasMouse.x - this.x; let dy = canvasMouse.y - this.y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < canvasMouse.radius + this.size) {
+          const force = (canvasMouse.radius - distance) / canvasMouse.radius;
+          this.x -= (dx / distance) * force * 3; this.y -= (dy / distance) * force * 3;
+        } else { this.x += this.dirX; this.y += this.dirY; }
+        this.draw();
+      }
+    }
+
+    function initParticles() {
+      particlesArray = []; let count = (canvas.height * canvas.width) / 9000;
+      if (window.innerWidth < 768) count /= 2;
+      for (let i = 0; i < count; i++) {
+        particlesArray.push(new Particle(Math.random() * canvas.width, Math.random() * canvas.height, (Math.random() * 0.4) - 0.2, (Math.random() * 0.4) - 0.2, (Math.random() * 2) + 1, 'rgba(0, 229, 255, 0.4)'));
+      }
+    }
+
+    function connectParticles() {
+      for (let a = 0; a < particlesArray.length; a++) {
+        for (let b = a; b < particlesArray.length; b++) {
+          let dist = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+          if (dist < (canvas.width / 10) * (canvas.height / 10)) {
+            ctx.strokeStyle = `rgba(0, 229, 255, ${(1 - (dist / 20000)) * 0.2})`;
+            ctx.lineWidth = 1; ctx.beginPath();
+            ctx.moveTo(particlesArray[a].x, particlesArray[a].y); ctx.lineTo(particlesArray[b].x, particlesArray[b].y); ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animateCanvas() {
+      requestAnimationFrame(animateCanvas); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particlesArray.forEach(p => p.update()); connectParticles();
+    }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas(); animateCanvas();
+
+    // 9. NEON COMET CURSOR TRAIL
+    const trailCanvas = document.getElementById('trail-canvas');
+    const trailCtx = trailCanvas.getContext('2d');
+    trailCanvas.width = window.innerWidth;
+    trailCanvas.height = window.innerHeight;
+    
+    let trailParticles = [];
+    
+    window.addEventListener('resize', () => {
+      trailCanvas.width = window.innerWidth;
+      trailCanvas.height = window.innerHeight;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        for (let i = 0; i < 2; i++) {
+          trailParticles.push(new TrailParticle(e.clientX, e.clientY));
+        }
+      }
+    });
+
+    class TrailParticle {
+      constructor(x, y) {
+        this.x = x; this.y = y;
+        this.size = Math.random() * 4 + 1;
+        this.speedX = (Math.random() - 0.5) * 2;
+        this.speedY = (Math.random() - 0.5) * 2;
+        this.life = 1;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.life -= 0.02;
+        this.size -= 0.05;
+      }
+      draw() {
+        trailCtx.fillStyle = `rgba(0, 229, 255, ${this.life})`;
+        trailCtx.beginPath();
+        trailCtx.arc(this.x, this.y, Math.max(0, this.size), 0, Math.PI * 2);
+        trailCtx.fill();
+      }
+    }
+
+    function animateTrail() {
+      requestAnimationFrame(animateTrail);
+      trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+      
+      for (let i = 0; i < trailParticles.length; i++) {
+        trailParticles[i].update();
+        trailParticles[i].draw();
+        if (trailParticles[i].life <= 0) {
+          trailParticles.splice(i, 1);
+          i--;
+        }
+      }
+    }
+    animateTrail();
+
+  </script>
+</body>
+</html>
